@@ -1,0 +1,17 @@
+@import "tailwindcss";
+@import "leaflet/dist/leaflet.css";
+
+/* Dark mode is driven by the `dark` class on <html> (see utils/theme.js). */
+@custom-variant dark (&:where(.dark, .dark *));
+
+html.dark {
+  color-scheme: dark;
+}
+
+body {
+  background-color: var(--color-emerald-50);
+}
+
+html.dark body {
+  background-color: var(--color-slate-900);
+}
