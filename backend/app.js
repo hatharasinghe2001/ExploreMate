@@ -6,6 +6,8 @@ import placeRoutes from './routes/placeRoutes.js';
 import annexRoutes from './routes/annexRoutes.js';
 import uploadRoutes from './routes/uploadRoutes.js';
 import geocodeRoutes from './routes/geocodeRoutes.js';
+import feedbackRoutes from './routes/feedbackRoutes.js';
+import reviewRoutes, { placeReviewRouter } from './routes/reviewRoutes.js';
 import { UPLOAD_ROOT } from './middleware/uploadMiddleware.js';
 import { notFound, errorHandler } from './middleware/errorMiddleware.js';
 
@@ -42,10 +44,13 @@ app.get('/api/health', (req, res) => {
 });
 
 app.use('/api/auth', authRoutes);
+app.use('/api/places/:id/reviews', placeReviewRouter);
 app.use('/api/places', placeRoutes);
 app.use('/api/annexes', annexRoutes);
 app.use('/api/uploads', uploadRoutes);
 app.use('/api/geocode', geocodeRoutes);
+app.use('/api/feedback', feedbackRoutes);
+app.use('/api/reviews', reviewRoutes);
 
 // Uploaded files (place images).
 app.use('/uploads', express.static(UPLOAD_ROOT, { dotfiles: 'deny', index: false, maxAge: '7d' }));

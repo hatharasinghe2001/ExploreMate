@@ -26,6 +26,8 @@ import Modal from '../components/common/Modal';
 import PlaceMap from '../components/maps/PlaceMap';
 import ImageLightbox from '../components/places/ImageLightbox';
 import PlaceForm from '../components/places/PlaceForm';
+import PlaceReviews from '../components/reviews/PlaceReviews';
+import StarRating from '../components/reviews/StarRating';
 
 const districtUrl = (p, tab = 'places') =>
   `/countries/${p.country}/provinces/${encodeURIComponent(p.province)}/districts/${encodeURIComponent(
@@ -48,6 +50,8 @@ function PlaceDetails() {
   const [editing, setEditing] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [actionError, setActionError] = useState('');
+  // Latest rating summary from the reviews section (falls back to the place's own).
+  const [ratingSummary, setRatingSummary] = useState(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -72,6 +76,13 @@ function PlaceDetails() {
 
   const loading = result.id !== id;
   const { place, error } = result;
+
+  // Links like /places/…#reviews: scroll there once the page content exists.
+  useEffect(() => {
+    if (!loading && place && location.hash === '#reviews') {
+      document.getElementById('reviews')?.scrollIntoView({ behavior: 'smooth' });
+    }
+  }, [loading, place, location.hash]);
 
   const images = place?.images ?? [];
   const requested = Number.parseInt(searchParams.get('image') ?? '0', 10);
@@ -124,6 +135,7 @@ function PlaceDetails() {
   }
 
   const country = COUNTRIES.find((c) => c.code === place.country);
+  const rating = ratingSummary ?? place.rating ?? { average: 0, count: 0 };
   const current = weather.data?.current;
   const currentInfo = current ? getWeatherInfo(current.weather_code) : null;
 
@@ -154,9 +166,24 @@ function PlaceDetails() {
             <h1 className="mt-1 text-3xl font-bold text-emerald-800 dark:text-emerald-300 sm:text-4xl">
               {place.name}
             </h1>
-            <p className="mt-2 inline-flex items-center gap-1 rounded-full bg-emerald-100 dark:bg-emerald-900/50 px-3 py-1 text-sm font-medium text-emerald-800 dark:text-emerald-300">
-              <Tag size={14} /> {place.category}
-            </p>
+            <div className="mt-2 flex flex-wrap items-center gap-3">
+              <p className="inline-flex items-center gap-1 rounded-full bg-emerald-100 dark:bg-emerald-900/50 px-3 py-1 text-sm font-medium text-emerald-800 dark:text-emerald-300">
+                <Tag size={14} /> {place.category}
+              </p>
+              <a href="#reviews" className="inline-flex items-center gap-2 text-sm text-gray-600 dark:text-gray-300 hover:underline">
+                {rating.count > 0 ? (
+                  <>
+                    <StarRating value={rating.average} size={16} />
+                    <span className="font-semibold text-gray-800 dark:text-gray-100">{rating.average.toFixed(1)}</span>
+                    <span>
+                      ({rating.count} review{rating.count === 1 ? '' : 's'})
+                    </span>
+                  </>
+                ) : (
+                  'No reviews yet — be the first'
+                )}
+              </a>
+            </div>
           </div>
 
           {isAdmin && !editing && (
@@ -285,6 +312,10 @@ function PlaceDetails() {
                 <p className="mt-2 text-gray-500 dark:text-gray-400">No description has been added yet.</p>
               )}
             </section>
+
+            <div id="reviews" className="scroll-mt-6">
+              <PlaceReviews placeId={place._id} placeName={place.name} onSummaryChange={setRatingSummary} />
+            </div>
           </div>
 
           {/* Right: details, weather, map */}

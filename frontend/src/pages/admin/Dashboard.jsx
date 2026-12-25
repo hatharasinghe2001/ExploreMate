@@ -1,9 +1,10 @@
 import { Link, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, User, MapPinPlus, FilePlus, Settings } from 'lucide-react';
+import { ArrowLeft, User, MapPinPlus, FilePlus, Settings, MessageSquare } from 'lucide-react';
 import Sidebar from '../../components/layout/Sidebar';
 import AuthButton from '../../components/common/AuthButton';
 import ProfileTab from '../../components/admin/ProfileTab';
 import SettingsTab from '../../components/admin/SettingsTab';
+import FeedbackTab from '../../components/admin/FeedbackTab';
 import DistrictScopedTab from '../../components/admin/DistrictScopedTab';
 import VisitingPlaces from '../../components/places/VisitingPlaces';
 import Annexes from '../../components/annexes/Annexes';
@@ -12,6 +13,7 @@ const TABS = [
   { id: 'profile', label: 'Profile', icon: User },
   { id: 'places', label: 'Add Places', icon: MapPinPlus },
   { id: 'annexes', label: 'Add Annexes', icon: FilePlus },
+  { id: 'feedback', label: 'Feedback', icon: MessageSquare },
   { id: 'settings', label: 'Settings', icon: Settings },
 ];
 
@@ -69,6 +71,8 @@ function Dashboard() {
                 {(loc) => <Annexes key={loc.district} {...loc} />}
               </DistrictScopedTab>
             )}
+
+            {activeTab === 'feedback' && <FeedbackTab />}
 
             {activeTab === 'settings' && <SettingsTab />}
           </section>

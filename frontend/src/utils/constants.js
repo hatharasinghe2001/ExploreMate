@@ -120,3 +120,11 @@ export const PLACE_CATEGORIES = [
   'Park / Garden',
   'Other',
 ];
+
+// Feedback types (must match the backend's FEEDBACK_TYPES).
+export const FEEDBACK_TYPE_LABELS = {
+  suggestion: 'Suggestion',
+  bug: 'Something is broken',
+  place: 'Place information',
+  other: 'Other',
+};

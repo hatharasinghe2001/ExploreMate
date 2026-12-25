@@ -4,6 +4,7 @@ import { Trash2, Tag, Map as MapIcon, Pencil, ExternalLink, ArrowRight } from 'l
 import PlaceMap from '../maps/PlaceMap';
 import Modal from '../common/Modal';
 import ImageGallery from './ImageGallery';
+import StarRating from '../reviews/StarRating';
 
 function PlaceCard({ place, canManage, onEdit, onDelete, deleting }) {
   const [showMap, setShowMap] = useState(false);
@@ -32,6 +33,17 @@ function PlaceCard({ place, canManage, onEdit, onDelete, deleting }) {
         <p className="mt-1 inline-flex items-center gap-1 text-xs text-gray-500 dark:text-gray-400">
           <Tag size={12} /> {place.category}
         </p>
+        {place.rating?.count > 0 && (
+          <Link
+            to={`${detailsUrl}#reviews`}
+            state={linkState}
+            className="mt-1 inline-flex items-center gap-1 text-xs text-gray-600 dark:text-gray-300 hover:underline"
+          >
+            <StarRating value={place.rating.average} size={12} />
+            <span className="font-semibold">{place.rating.average.toFixed(1)}</span>
+            <span>({place.rating.count})</span>
+          </Link>
+        )}
         {place.description && (
           <p className="mt-2 text-sm text-gray-600 dark:text-gray-300 line-clamp-3">{place.description}</p>
         )}

@@ -6,6 +6,7 @@ import Login from './pages/Login';
 import PlaceDetails from './pages/PlaceDetails';
 import Dashboard from './pages/admin/Dashboard';
 import ProtectedRoute from './components/common/ProtectedRoute';
+import FeedbackButton from './components/feedback/FeedbackButton';
 
 function App() {
   return (
@@ -28,6 +29,7 @@ function App() {
             element={<District />}
           />
         </Routes>
+        <FeedbackButton />
       </BrowserRouter>
     </AuthProvider>
   );

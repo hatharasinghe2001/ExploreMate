@@ -1,4 +1,5 @@
 import Place from '../models/Place.js';
+import Review from '../models/Review.js';
 import { deletePlaceImages } from '../middleware/uploadMiddleware.js';
 
 const allImagesOf = (place) => [...(place.images ?? []), place.imageUrl].filter(Boolean);
@@ -18,14 +19,23 @@ export async function listPlaces(req, res) {
   if (filter.country) filter.country = filter.country.toUpperCase();
 
   const places = await Place.find(filter).sort({ createdAt: -1 }).limit(200);
-  res.json({ places });
+  const ratings = await Review.summaries(places.map((p) => p._id));
+  res.json({
+    places: places.map((p) => ({
+      ...p.toJSON(),
+      rating: ratings.get(String(p._id)) ?? { average: 0, count: 0 },
+    })),
+  });
 }
 
 // GET /api/places/:id
 export async function getPlace(req, res) {
   const place = await Place.findById(req.params.id);
   if (!place) return res.status(404).json({ message: 'Place not found' });
-  return res.json({ place });
+  const ratings = await Review.summaries([place._id]);
+  return res.json({
+    place: { ...place.toJSON(), rating: ratings.get(String(place._id)) ?? { average: 0, count: 0 } },
+  });
 }
 
 // POST /api/places  (admin only)
@@ -79,5 +89,6 @@ export async function deletePlace(req, res) {
   const place = await Place.findByIdAndDelete(req.params.id);
   if (!place) return res.status(404).json({ message: 'Place not found' });
   deletePlaceImages(allImagesOf(place));
+  await Review.deleteMany({ place: place._id });
   return res.json({ message: 'Place deleted' });
 }
