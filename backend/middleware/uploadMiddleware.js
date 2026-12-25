@@ -7,8 +7,7 @@ import cloudinary, { cloudinaryEnabled, CLOUDINARY_FOLDER } from '../config/clou
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
-export const UPLOAD_ROOT = path.resolve(__dirname, '..', 'uploads');
-export const PLACE_IMAGE_DIR = path.join(UPLOAD_ROOT, 'places');
+export const UPLOAD_ROOT = process.env.VERCEL ? '/tmp/uploads' : path.resolve(__dirname, '..', 'uploads');export const PLACE_IMAGE_DIR = path.join(UPLOAD_ROOT, 'places');
 export const PLACE_IMAGE_URL_PREFIX = '/uploads/places/';
 
 if (!cloudinaryEnabled) fs.mkdirSync(PLACE_IMAGE_DIR, { recursive: true });
